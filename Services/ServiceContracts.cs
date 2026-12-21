@@ -1,4 +1,4 @@
-﻿namespace PohodVyhodnogo.Services;
+namespace PohodVyhodnogo.Services;
 
 public class ServiceNetworkException : Exception
 {
@@ -24,7 +24,9 @@ public interface IBookingService
     Task<IReadOnlyList<UserBooking>> GetMyBookingsAsync(CancellationToken cancellationToken = default);
     Task<UserBooking> JoinGroupAsync(JoinGroupRequest request, CancellationToken cancellationToken = default);
     Task<UserBooking> CreateGroupAsync(CreateGroupRequest request, CancellationToken cancellationToken = default);
+    Task<UserBooking> UpdateGroupAsync(UpdateGroupRequest request, CancellationToken cancellationToken = default);
     Task CancelBookingAsync(string bookingId, CancellationToken cancellationToken = default);
+    Task RestoreBookingAsync(UserBooking booking, CancellationToken cancellationToken = default);
 }
 
 public interface IProfileService

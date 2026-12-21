@@ -1,0 +1,397 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:PohodVyhodnogo.ViewModels"
+             x:Class="PohodVyhodnogo.Pages.RoutesPage"
+             x:DataType="vm:RoutesViewModel"
+             Title="Тропа"
+             BackgroundColor="{AppThemeBinding Light={StaticResource TropaPageBgLight}, Dark={StaticResource TropaPageBgDark}}">
+
+    <Grid RowDefinitions="Auto,*"
+          Padding="14,10,14,0"
+          RowSpacing="10">
+
+        <!-- Верхняя панель фильтров -->
+        <VerticalStackLayout Grid.Row="0"
+                             Spacing="10">
+
+            <!-- Выбор региона и сброс -->
+            <Grid ColumnDefinitions="*,Auto"
+                  ColumnSpacing="8">
+                <Border Grid.Column="0"
+                        StrokeShape="RoundRectangle 12"
+                        Stroke="{AppThemeBinding Light={StaticResource TropaBorderLight}, Dark={StaticResource TropaBorderDark}}"
+                        BackgroundColor="{AppThemeBinding Light={StaticResource TropaCardBgLight}, Dark={StaticResource TropaCardBgDark}}"
+                        Padding="10,0">
+                    <Picker Title="Регион"
+                            ItemsSource="{Binding Regions}"
+                            SelectedItem="{Binding SelectedRegion, Mode=TwoWay}"
+                            TextColor="{AppThemeBinding Light={StaticResource TropaTextPrimaryLight}, Dark={StaticResource TropaTextPrimaryDark}}" />
+                </Border>
+                <Button Grid.Column="1"
+                        Text="Сброс"
+                        Command="{Binding ResetFiltersCommand}"
+                        FontSize="13"
+                        CornerRadius="12"
+                        Padding="14,0"
+                        BackgroundColor="{AppThemeBinding Light={StaticResource TropaSecondaryBtnLight}, Dark={StaticResource TropaSecondaryBtnDark}}"
+                        TextColor="{AppThemeBinding Light={StaticResource TropaTextPrimaryLight}, Dark={StaticResource TropaTextPrimaryDark}}" />
+            </Grid>
+
+            <!-- Баннер мягкой деградации геолокации -->
+            <Border IsVisible="{Binding ShowLocationBanner}"
+                    StrokeShape="RoundRectangle 12"
+                    Stroke="{AppThemeBinding Light={StaticResource TropaAccentLight}, Dark={StaticResource TropaAccentDark}}"
+                    BackgroundColor="{AppThemeBinding Light={StaticResource TropaAccentSoftLight}, Dark={StaticResource TropaAccentSoftDark}}"
+                    Padding="12">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="Определить ваш регион?"
+                           FontSize="14"
+                           FontAttributes="Bold"
+                           TextColor="{AppThemeBinding Light={StaticResource TropaTextPrimaryLight}, Dark={StaticResource TropaTextPrimaryDark}}" />
+                    <Label Text="При отказе в геолокации показаны все регионы, и вы сможете выбрать свой вручную."
+                           FontSize="12"
+                           TextColor="{AppThemeBinding Light={StaticResource TropaTextSecondaryLight}, Dark={StaticResource TropaTextSecondaryDark}}" />
+                    <HorizontalStackLayout Spacing="8">
+                        <Button Text="Определить"
+                                Command="{Binding RequestLocationCommand}"
+                                FontSize="12"
+                                HeightRequest="36"
+                                Padding="12,0"
+                                CornerRadius="8"
+                                BackgroundColor="{AppThemeBinding Light={StaticResource TropaAccentLight}, Dark={StaticResource TropaAccentDark}}"
+                                TextColor="#FFFFFF" />
+                        <Button Text="Выберу вручную"
+                                Command="{Binding DismissLocationBannerCommand}"
+                                FontSize="12"
+                                HeightRequest="36"
+                                Padding="12,0"
+                                CornerRadius="8"
+                                BackgroundColor="Transparent"
+                                BorderColor="{AppThemeBinding Light={StaticResource TropaAccentLight}, Dark={StaticResource TropaAccentDark}}"
+                                BorderWidth="1"
+                                TextColor="{AppThemeBinding Light={StaticResource TropaAccentLight}, Dark={StaticResource TropaAccentDark}}" />
+                    </HorizontalStackLayout>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Офлайн-баннер при наличии сохранённого списка -->
+            <Border IsVisible="{Binding IsOfflineCached}"
+                    StrokeShape="RoundRectangle 12"
+                    Stroke="{AppThemeBinding Light={StaticResource TropaWarnTextLight}, Dark={StaticResource TropaWarnTextDark}}"
+                    BackgroundColor="{AppThemeBinding Light={StaticResource TropaWarnBgLight}, Dark={StaticResource TropaWarnBgDark}}"
+                    Padding="12,8">
+                <Grid ColumnDefinitions="*,Auto"
+                      ColumnSpacing="8">
+                    <Label Grid.Column="0"
+                           Text="Нет сети, показаны сохранённые маршруты"
+                           FontSize="12"
+                           VerticalOptions="Center"
+                           TextColor="{AppThemeBinding Light={StaticResource TropaWarnTextLight}, Dark={StaticResource TropaWarnTextDark}}" />
+                    <Button Grid.Column="1"
+                            Text="Повторить"
+                            Command="{Binding RetryCommand}"
+                            FontSize="12"
+                            HeightRequest="32"
+                            Padding="10,0"
+                            CornerRadius="8"
+                            BackgroundColor="{AppThemeBinding Light={StaticResource TropaAccentLight}, Dark={StaticResource TropaAccentDark}}"
+                            TextColor="#FFFFFF" />
+                </Grid>
+            </Border>
+
+            <Label IsVisible="{Binding HasLocationNotice}"
+                   Text="{Binding LocationNotice}"
+                   FontSize="12"
+                   TextColor="{AppThemeBinding Light={StaticResource TropaTextSecondaryLight}, Dark={StaticResource TropaTextSecondaryDark}}" />
+
+            <SearchBar Placeholder="Поиск маршрутов..."
+                       Text="{Binding SearchQuery, Mode=TwoWay}"
+                       SearchCommand="{Binding SearchCommand}"
+                       BackgroundColor="{AppThemeBinding Light={StaticResource TropaCardBgLight}, Dark={StaticResource TropaCardBgDark}}"
+                       TextColor="{AppThemeBinding Light={StaticResource TropaTextPrimaryLight}, Dark={StaticResource TropaTextPrimaryDark}}"
+                       PlaceholderColor="{AppThemeBinding Light={StaticResource TropaTextSecondaryLight}, Dark={StaticResource TropaTextSecondaryDark}}" />
+
+            <!-- Чипсы категорий -->
+            <ScrollView Orientation="Horizontal"
+                        HorizontalScrollBarVisibility="Never">
+                <HorizontalStackLayout Spacing="8"
+                                       BindableLayout.ItemsSource="{Binding CategoryChips}">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="vm:FilterChipVM">
+                            <Border StrokeShape="RoundRectangle 16"
+                                    Stroke="{AppThemeBinding Light={StaticResource TropaBorderLight}, Dark={StaticResource TropaBorderDark}}"
+                                    BackgroundColor="{AppThemeBinding Light={StaticResource TropaCardBgLight}, Dark={StaticResource TropaCardBgDark}}"
+                                    Padding="12,6">
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding SelectCommand}" />
+                                </Border.GestureRecognizers>
+                                <Border.Triggers>
+                                    <DataTrigger TargetType="Border"
+                                                 Binding="{Binding IsSelected}"
+                                                 Value="True">
+                                        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource TropaAccentLight}, Dark={StaticResource TropaAccentDark}}" />
+                                        <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource TropaAccentLight}, Dark={StaticResource TropaAccentDark}}" />
+                                    </DataTrigger>
+                                </Border.Triggers>
+                                <Label Text="{Binding Title}"
+                                       FontSize="13"
+                                       TextColor="{AppThemeBinding Light={StaticResource TropaTextPrimaryLight}, Dark={StaticResource TropaTextPrimaryDark}}">
+                                    <Label.Triggers>
+                                        <DataTrigger TargetType="Label"
+                                                     Binding="{Binding IsSelected}"
+                                                     Value="True">
+                                            <Setter Property="TextColor" Value="#FFFFFF" />
+                                            <Setter Property="FontAttributes" Value="Bold" />
+                                        </DataTrigger>
+                                    </Label.Triggers>
+                                </Label>
+                            </Border>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </HorizontalStackLayout>
+            </ScrollView>
+
+            <!-- Чипсы сложности -->
+            <ScrollView Orientation="Horizontal"
+                        HorizontalScrollBarVisibility="Never">
+                <HorizontalStackLayout Spacing="8"
+                                       BindableLayout.ItemsSource="{Binding DifficultyChips}">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="vm:FilterChipVM">
+                            <Border StrokeShape="RoundRectangle 14"
+                                    Stroke="{AppThemeBinding Light={StaticResource TropaBorderLight}, Dark={StaticResource TropaBorderDark}}"
+                                    BackgroundColor="{AppThemeBinding Light={StaticResource TropaInputBgLight}, Dark={StaticResource TropaInputBgDark}}"
+                                    Padding="10,4">
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding SelectCommand}" />
+                                </Border.GestureRecognizers>
+                                <Border.Triggers>
+                                    <DataTrigger TargetType="Border"
+                                                 Binding="{Binding IsSelected}"
+                                                 Value="True">
+                                        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource TropaAccentSoftLight}, Dark={StaticResource TropaAccentSoftDark}}" />
+                                        <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource TropaAccentLight}, Dark={StaticResource TropaAccentDark}}" />
+                                    </DataTrigger>
+                                </Border.Triggers>
+                                <Label Text="{Binding Title}"
+                                       FontSize="12"
+                                       TextColor="{AppThemeBinding Light={StaticResource TropaTextSecondaryLight}, Dark={StaticResource TropaTextSecondaryDark}}">
+                                    <Label.Triggers>
+                                        <DataTrigger TargetType="Label"
+                                                     Binding="{Binding IsSelected}"
+                                                     Value="True">
+                                            <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TropaAccentLight}, Dark={StaticResource TropaAccentDark}}" />
+                                            <Setter Property="FontAttributes" Value="Bold" />
+                                        </DataTrigger>
+                                    </Label.Triggers>
+                                </Label>
+                            </Border>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </HorizontalStackLayout>
+            </ScrollView>
+
+            <Label IsVisible="{Binding ShowContent}"
+                   Text="{Binding RoutesCountText}"
+                   FontSize="12"
+                   TextColor="{AppThemeBinding Light={StaticResource TropaTextSecondaryLight}, Dark={StaticResource TropaTextSecondaryDark}}" />
+        </VerticalStackLayout>
+
+        <!-- Область состояний: загрузка / ошибка / список маршрутов -->
+        <Grid Grid.Row="1">
+
+            <!-- Индикатор загрузки -->
+            <VerticalStackLayout IsVisible="{Binding IsLoading}"
+                                 VerticalOptions="Center"
+                                 HorizontalOptions="Center"
+                                 Spacing="10">
+                <ActivityIndicator IsRunning="{Binding IsLoading}"
+                                   Color="{AppThemeBinding Light={StaticResource TropaAccentLight}, Dark={StaticResource TropaAccentDark}}" />
+                <Label Text="Загружаем маршруты и состояние троп..."
+                       FontSize="14"
+                       TextColor="{AppThemeBinding Light={StaticResource TropaTextSecondaryLight}, Dark={StaticResource TropaTextSecondaryDark}}" />
+            </VerticalStackLayout>
+
+            <!-- Полноэкранная ошибка сети -->
+            <Border IsVisible="{Binding HasFullScreenError}"
+                    VerticalOptions="Center"
+                    StrokeShape="RoundRectangle 16"
+                    Stroke="{AppThemeBinding Light={StaticResource TropaDangerLight}, Dark={StaticResource TropaDangerDark}}"
+                    BackgroundColor="{AppThemeBinding Light={StaticResource TropaAlertBgLight}, Dark={StaticResource TropaAlertBgDark}}"
+                    Padding="20">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="Нет соединения"
+                           FontSize="18"
+                           FontAttributes="Bold"
+                           HorizontalTextAlignment="Center"
+                           TextColor="{AppThemeBinding Light={StaticResource TropaAlertTextLight}, Dark={StaticResource TropaAlertTextDark}}" />
+                    <Label Text="{Binding ErrorMessage}"
+                           FontSize="13"
+                           HorizontalTextAlignment="Center"
+                           TextColor="{AppThemeBinding Light={StaticResource TropaTextSecondaryLight}, Dark={StaticResource TropaTextSecondaryDark}}" />
+                    <Button Text="Повторить"
+                            Command="{Binding RetryCommand}"
+                            CornerRadius="12"
+                            BackgroundColor="{AppThemeBinding Light={StaticResource TropaAccentLight}, Dark={StaticResource TropaAccentDark}}"
+                            TextColor="#FFFFFF" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Лента маршрутов -->
+            <CollectionView IsVisible="{Binding ShowContent}"
+                            ItemsSource="{Binding Routes}"
+                            SelectionMode="Single"
+                            SelectedItem="{Binding SelectedRoute, Mode=TwoWay}">
+                <CollectionView.ItemsLayout>
+                    <LinearItemsLayout Orientation="Vertical"
+                                       ItemSpacing="12" />
+                </CollectionView.ItemsLayout>
+
+                <CollectionView.EmptyView>
+                    <VerticalStackLayout VerticalOptions="Center"
+                                         HorizontalOptions="Center"
+                                         Padding="24"
+                                         Spacing="10">
+                        <Label Text="Ничего не найдено"
+                               FontSize="17"
+                               FontAttributes="Bold"
+                               HorizontalTextAlignment="Center"
+                               TextColor="{AppThemeBinding Light={StaticResource TropaTextPrimaryLight}, Dark={StaticResource TropaTextPrimaryDark}}" />
+                        <Label Text="Попробуйте другой запрос или сбросьте фильтры."
+                               FontSize="13"
+                               HorizontalTextAlignment="Center"
+                               TextColor="{AppThemeBinding Light={StaticResource TropaTextSecondaryLight}, Dark={StaticResource TropaTextSecondaryDark}}" />
+                        <Button Text="Сбросить фильтры"
+                                Command="{Binding ResetFiltersCommand}"
+                                CornerRadius="12"
+                                BackgroundColor="{AppThemeBinding Light={StaticResource TropaAccentLight}, Dark={StaticResource TropaAccentDark}}"
+                                TextColor="#FFFFFF" />
+                    </VerticalStackLayout>
+                </CollectionView.EmptyView>
+
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="vm:RouteItemVM">
+                        <Border StrokeShape="RoundRectangle 16"
+                                Stroke="{AppThemeBinding Light={StaticResource TropaBorderLight}, Dark={StaticResource TropaBorderDark}}"
+                                BackgroundColor="{AppThemeBinding Light={StaticResource TropaCardBgLight}, Dark={StaticResource TropaCardBgDark}}"
+                                Padding="12"
+                                Margin="0,0,0,4">
+                            <VerticalStackLayout Spacing="10">
+                                <Grid ColumnDefinitions="88,*"
+                                      ColumnSpacing="12">
+                                    <Border Grid.Column="0"
+                                            StrokeShape="RoundRectangle 12"
+                                            StrokeThickness="0"
+                                            HeightRequest="88"
+                                            WidthRequest="88"
+                                            VerticalOptions="Start">
+                                        <Image Source="{Binding ImageKey}"
+                                               Aspect="AspectFill"
+                                               HeightRequest="88"
+                                               WidthRequest="88" />
+                                    </Border>
+
+                                    <VerticalStackLayout Grid.Column="1"
+                                                         Spacing="6">
+                                        <Label Text="{Binding CategoryRegionText}"
+                                               FontSize="12"
+                                               LineBreakMode="TailTruncation"
+                                               TextColor="{AppThemeBinding Light={StaticResource TropaTextSecondaryLight}, Dark={StaticResource TropaTextSecondaryDark}}" />
+
+                                        <Label Text="{Binding Title}"
+                                               FontSize="16"
+                                               FontAttributes="Bold"
+                                               LineBreakMode="WordWrap"
+                                               MaxLines="2"
+                                               TextColor="{AppThemeBinding Light={StaticResource TropaTextPrimaryLight}, Dark={StaticResource TropaTextPrimaryDark}}" />
+
+                                        <!-- Бейджи сложности и состояния тропы -->
+                                        <HorizontalStackLayout Spacing="6">
+                                            <Border StrokeShape="RoundRectangle 10"
+                                                    StrokeThickness="0"
+                                                    Padding="8,3"
+                                                    BackgroundColor="{AppThemeBinding Light={StaticResource TropaAccentSoftLight}, Dark={StaticResource TropaAccentSoftDark}}">
+                                                <Label Text="{Binding Difficulty}"
+                                                       FontSize="11"
+                                                       FontAttributes="Bold"
+                                                       TextColor="{AppThemeBinding Light={StaticResource TropaAccentLight}, Dark={StaticResource TropaAccentDark}}" />
+                                            </Border>
+
+                                            <Border StrokeShape="RoundRectangle 10"
+                                                    StrokeThickness="0"
+                                                    Padding="8,3"
+                                                    BackgroundColor="{AppThemeBinding Light={StaticResource TropaOkBgLight}, Dark={StaticResource TropaOkBgDark}}">
+                                                <Border.Triggers>
+                                                    <DataTrigger TargetType="Border"
+                                                                 Binding="{Binding TrailConditionTone}"
+                                                                 Value="Warn">
+                                                        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource TropaWarnBgLight}, Dark={StaticResource TropaWarnBgDark}}" />
+                                                    </DataTrigger>
+                                                    <DataTrigger TargetType="Border"
+                                                                 Binding="{Binding TrailConditionTone}"
+                                                                 Value="Alert">
+                                                        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource TropaAlertBgLight}, Dark={StaticResource TropaAlertBgDark}}" />
+                                                    </DataTrigger>
+                                                </Border.Triggers>
+                                                <Label Text="{Binding TrailCondition}"
+                                                       FontSize="11"
+                                                       FontAttributes="Bold"
+                                                       TextColor="{AppThemeBinding Light={StaticResource TropaOkTextLight}, Dark={StaticResource TropaOkTextDark}}">
+                                                    <Label.Triggers>
+                                                        <DataTrigger TargetType="Label"
+                                                                     Binding="{Binding TrailConditionTone}"
+                                                                     Value="Warn">
+                                                            <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TropaWarnTextLight}, Dark={StaticResource TropaWarnTextDark}}" />
+                                                        </DataTrigger>
+                                                        <DataTrigger TargetType="Label"
+                                                                     Binding="{Binding TrailConditionTone}"
+                                                                     Value="Alert">
+                                                            <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TropaAlertTextLight}, Dark={StaticResource TropaAlertTextDark}}" />
+                                                        </DataTrigger>
+                                                    </Label.Triggers>
+                                                </Label>
+                                            </Border>
+                                        </HorizontalStackLayout>
+                                    </VerticalStackLayout>
+                                </Grid>
+
+                                <BoxView HeightRequest="1"
+                                         Color="{AppThemeBinding Light={StaticResource TropaBorderLight}, Dark={StaticResource TropaBorderDark}}" />
+
+                                <Grid ColumnDefinitions="*,*,*"
+                                      RowDefinitions="Auto,Auto"
+                                      RowSpacing="4">
+                                    <Label Grid.Row="0"
+                                           Grid.Column="0"
+                                           Text="{Binding DistanceText}"
+                                           FontSize="13"
+                                           FontAttributes="Bold"
+                                           TextColor="{AppThemeBinding Light={StaticResource TropaTextPrimaryLight}, Dark={StaticResource TropaTextPrimaryDark}}" />
+                                    <Label Grid.Row="0"
+                                           Grid.Column="1"
+                                           Text="{Binding ElevationText}"
+                                           FontSize="13"
+                                           HorizontalTextAlignment="Center"
+                                           TextColor="{AppThemeBinding Light={StaticResource TropaTextSecondaryLight}, Dark={StaticResource TropaTextSecondaryDark}}" />
+                                    <Label Grid.Row="0"
+                                           Grid.Column="2"
+                                           Text="{Binding DurationText}"
+                                           FontSize="13"
+                                           HorizontalTextAlignment="End"
+                                           TextColor="{AppThemeBinding Light={StaticResource TropaTextSecondaryLight}, Dark={StaticResource TropaTextSecondaryDark}}" />
+
+                                    <Label Grid.Row="1"
+                                           Grid.ColumnSpan="3"
+                                           Text="{Binding GroupsText}"
+                                           FontSize="12"
+                                           TextColor="{AppThemeBinding Light={StaticResource TropaAccentLight}, Dark={StaticResource TropaAccentDark}}" />
+                                </Grid>
+                            </VerticalStackLayout>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+        </Grid>
+    </Grid>
+</ContentPage>

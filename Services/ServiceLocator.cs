@@ -1,4 +1,4 @@
-﻿namespace PohodVyhodnogo.Services;
+namespace PohodVyhodnogo.Services;
 
 public static class Service
 {

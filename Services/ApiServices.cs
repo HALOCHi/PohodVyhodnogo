@@ -1,4 +1,4 @@
-﻿namespace PohodVyhodnogo.Services;
+namespace PohodVyhodnogo.Services;
 
 public class ApiRouteService : IRouteService
 {
@@ -42,6 +42,12 @@ public class ApiBookingService : IBookingService
     public Task<UserBooking> CreateGroupAsync(CreateGroupRequest request, CancellationToken cancellationToken = default)
         => throw new NotImplementedException("Подключение к боевому API будет добавлено на следующем этапе.");
 
+    public Task<UserBooking> UpdateGroupAsync(UpdateGroupRequest request, CancellationToken cancellationToken = default)
+        => throw new NotImplementedException("Подключение к боевому API будет добавлено на следующем этапе.");
+
     public Task CancelBookingAsync(string bookingId, CancellationToken cancellationToken = default)
+        => throw new NotImplementedException("Подключение к боевому API будет добавлено на следующем этапе.");
+
+    public Task RestoreBookingAsync(UserBooking booking, CancellationToken cancellationToken = default)
         => throw new NotImplementedException("Подключение к боевому API будет добавлено на следующем этапе.");
 }

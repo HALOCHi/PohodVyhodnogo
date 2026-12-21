@@ -1,14 +1,29 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<Shell
-    x:Class="PohodVyhodnogo.AppShell"
-    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
-    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-    xmlns:local="clr-namespace:PohodVyhodnogo"
-    Title="PohodVyhodnogo">
+<Shell xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+       xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+       xmlns:pages="clr-namespace:PohodVyhodnogo.Pages"
+       x:Class="PohodVyhodnogo.AppShell"
+       Title="Тропа"
+       Shell.FlyoutBehavior="Disabled"
+       Shell.BackgroundColor="{AppThemeBinding Light={StaticResource TropaCardBgLight}, Dark={StaticResource TropaCardBgDark}}"
+       Shell.ForegroundColor="{AppThemeBinding Light={StaticResource TropaTextPrimaryLight}, Dark={StaticResource TropaTextPrimaryDark}}"
+       Shell.TitleColor="{AppThemeBinding Light={StaticResource TropaTextPrimaryLight}, Dark={StaticResource TropaTextPrimaryDark}}"
+       Shell.TabBarBackgroundColor="{AppThemeBinding Light={StaticResource TropaCardBgLight}, Dark={StaticResource TropaCardBgDark}}"
+       Shell.TabBarTitleColor="{AppThemeBinding Light={StaticResource TropaAccentLight}, Dark={StaticResource TropaAccentDark}}"
+       Shell.TabBarUnselectedColor="{AppThemeBinding Light={StaticResource TropaTextSecondaryLight}, Dark={StaticResource TropaTextSecondaryDark}}">
 
-    <ShellContent
-        Title="Home"
-        ContentTemplate="{DataTemplate local:MainPage}"
-        Route="MainPage" />
+    <TabBar>
+        <ShellContent Title="Маршруты"
+                      Route="routes"
+                      ContentTemplate="{DataTemplate pages:RoutesPage}" />
+
+        <ShellContent Title="Мои походы"
+                      Route="mytrips"
+                      ContentTemplate="{DataTemplate pages:MyTripsPage}" />
+
+        <ShellContent Title="Профиль"
+                      Route="profile"
+                      ContentTemplate="{DataTemplate pages:ProfilePage}" />
+    </TabBar>
 
 </Shell>

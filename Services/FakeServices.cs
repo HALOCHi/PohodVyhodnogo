@@ -1,4 +1,4 @@
-﻿namespace PohodVyhodnogo.Services;
+namespace PohodVyhodnogo.Services;
 
 public class FakeRouteService : IRouteService
 {
@@ -11,7 +11,7 @@ public class FakeRouteService : IRouteService
 
     public async Task<IReadOnlyList<string>> GetRegionsAsync(CancellationToken cancellationToken = default)
     {
-        await Task.Delay(200, cancellationToken);
+        await Task.Delay(180, cancellationToken);
         _store.ThrowIfSimulatedFailure();
 
         var regions = _store.Routes
@@ -31,7 +31,7 @@ public class FakeRouteService : IRouteService
         string? searchQuery = null,
         CancellationToken cancellationToken = default)
     {
-        await Task.Delay(450, cancellationToken);
+        await Task.Delay(400, cancellationToken);
         _store.ThrowIfSimulatedFailure();
 
         IEnumerable<RouteRecord> query = _store.Routes;
@@ -69,6 +69,7 @@ public class FakeRouteService : IRouteService
                 Difficulty: r.Difficulty,
                 DistanceKm: r.DistanceKm,
                 ElevationGainM: r.ElevationGainM,
+                DurationText: r.DurationText,
                 TrailCondition: r.TrailCondition,
                 TrailConditionTone: r.TrailConditionTone,
                 ImageKey: r.ImageKey,
@@ -83,7 +84,7 @@ public class FakeRouteService : IRouteService
             throw new ArgumentException("Не указан идентификатор маршрута.", nameof(routeId));
         }
 
-        await Task.Delay(400, cancellationToken);
+        await Task.Delay(350, cancellationToken);
         _store.ThrowIfSimulatedFailure();
 
         RouteRecord? route = _store.Routes.FirstOrDefault(r => r.Id == routeId);
@@ -130,11 +131,12 @@ public class FakeBookingService : IBookingService
 
     public async Task<IReadOnlyList<UserBooking>> GetMyBookingsAsync(CancellationToken cancellationToken = default)
     {
-        await Task.Delay(350, cancellationToken);
+        await Task.Delay(300, cancellationToken);
         _store.ThrowIfSimulatedFailure();
 
         return _store.Bookings
-            .OrderBy(b => b.HikeDate)
+            .OrderBy(b => b.IsHistory)
+            .ThenBy(b => b.HikeDate)
             .ToList();
     }
 
@@ -152,7 +154,7 @@ public class FakeBookingService : IBookingService
             throw new ArgumentException("Укажите контакт для связи.", nameof(request));
         }
 
-        await Task.Delay(500, cancellationToken);
+        await Task.Delay(450, cancellationToken);
         _store.ThrowIfSimulatedFailure();
 
         int groupIndex = _store.Groups.FindIndex(g => g.Id == request.GroupId);
@@ -167,7 +169,7 @@ public class FakeBookingService : IBookingService
             throw new InvalidOperationException("В этой группе уже нет свободных мест.");
         }
 
-        bool alreadyJoined = _store.Bookings.Any(b => b.GroupId == group.Id);
+        bool alreadyJoined = _store.Bookings.Any(b => !b.IsHistory && b.GroupId == group.Id);
         if (alreadyJoined)
         {
             throw new InvalidOperationException("Вы уже записаны в эту группу.");
@@ -182,14 +184,18 @@ public class FakeBookingService : IBookingService
             RouteId: route.Id,
             RouteTitle: route.Title,
             Region: route.Region,
+            DistanceKm: route.DistanceKm,
             HikeDate: group.HikeDate,
             MeetingPoint: group.MeetingPoint,
             ParticipantName: request.ParticipantName.Trim(),
             ParticipantContact: request.ParticipantContact.Trim(),
             ExperienceLevel: request.ExperienceLevel,
             HasBasicGear: request.HasBasicGear,
+            Comment: request.Comment.Trim(),
+            MaxParticipants: group.MaxParticipants,
             IsOrganizer: false,
-            Status: "Вы в группе",
+            Status: "Предстоит",
+            IsHistory: false,
             Checklist: route.RecommendedGear.ToList()
         );
 
@@ -206,12 +212,17 @@ public class FakeBookingService : IBookingService
             throw new ArgumentException("Укажите точку и время сбора.", nameof(request));
         }
 
+        if (string.IsNullOrWhiteSpace(request.OrganizerContact))
+        {
+            throw new ArgumentException("Укажите контакт для связи.", nameof(request));
+        }
+
         if (request.MaxParticipants < 2 || request.MaxParticipants > 20)
         {
             throw new ArgumentOutOfRangeException(nameof(request), "Размер группы должен быть от 2 до 20 человек.");
         }
 
-        await Task.Delay(550, cancellationToken);
+        await Task.Delay(450, cancellationToken);
         _store.ThrowIfSimulatedFailure();
 
         RouteRecord? route = _store.Routes.FirstOrDefault(r => r.Id == request.RouteId);
@@ -220,6 +231,10 @@ public class FakeBookingService : IBookingService
             throw new KeyNotFoundException("Выбранный маршрут не найден.");
         }
 
+        string organizerName = string.IsNullOrWhiteSpace(request.OrganizerName)
+            ? "Организатор"
+            : request.OrganizerName.Trim();
+
         string groupId = $"grp-{Guid.NewGuid().ToString("N")[..6]}";
         var newGroup = new HikeGroup(
             Id: groupId,
@@ -227,12 +242,12 @@ public class FakeBookingService : IBookingService
             RouteTitle: route.Title,
             HikeDate: request.HikeDate,
             MeetingPoint: request.MeetingPoint.Trim(),
-            OrganizerName: request.OrganizerName.Trim(),
+            OrganizerName: organizerName,
             OrganizerContact: request.OrganizerContact.Trim(),
             CurrentParticipants: 1,
             MaxParticipants: request.MaxParticipants,
             Comment: string.IsNullOrWhiteSpace(request.Comment)
-                ? "Открыт набор участников, детали обсудим в чате перед выходом."
+                ? "Открыт набор участников, детали обсудим перед выходом."
                 : request.Comment.Trim()
         );
 
@@ -244,14 +259,18 @@ public class FakeBookingService : IBookingService
             RouteId: route.Id,
             RouteTitle: route.Title,
             Region: route.Region,
+            DistanceKm: route.DistanceKm,
             HikeDate: newGroup.HikeDate,
             MeetingPoint: newGroup.MeetingPoint,
             ParticipantName: newGroup.OrganizerName,
             ParticipantContact: newGroup.OrganizerContact,
             ExperienceLevel: "Организатор",
             HasBasicGear: true,
+            Comment: newGroup.Comment,
+            MaxParticipants: newGroup.MaxParticipants,
             IsOrganizer: true,
             Status: "Вы организатор",
+            IsHistory: false,
             Checklist: route.RecommendedGear.ToList()
         );
 
@@ -259,9 +278,66 @@ public class FakeBookingService : IBookingService
         return booking;
     }
 
+    public async Task<UserBooking> UpdateGroupAsync(UpdateGroupRequest request, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+
+        if (string.IsNullOrWhiteSpace(request.MeetingPoint))
+        {
+            throw new ArgumentException("Укажите место встречи.", nameof(request));
+        }
+
+        if (string.IsNullOrWhiteSpace(request.OrganizerContact))
+        {
+            throw new ArgumentException("Укажите контакт для связи.", nameof(request));
+        }
+
+        if (request.MaxParticipants < 2 || request.MaxParticipants > 20)
+        {
+            throw new ArgumentOutOfRangeException(nameof(request), "Размер группы должен быть от 2 до 20 человек.");
+        }
+
+        await Task.Delay(350, cancellationToken);
+        _store.ThrowIfSimulatedFailure();
+
+        int bookingIndex = _store.Bookings.FindIndex(b => b.Id == request.BookingId);
+        if (bookingIndex < 0)
+        {
+            throw new KeyNotFoundException("Запись похода не найдена.");
+        }
+
+        UserBooking existing = _store.Bookings[bookingIndex];
+        UserBooking updated = existing with
+        {
+            HikeDate = request.HikeDate,
+            MeetingPoint = request.MeetingPoint.Trim(),
+            ParticipantContact = request.OrganizerContact.Trim(),
+            MaxParticipants = request.MaxParticipants,
+            Comment = request.Comment.Trim()
+        };
+
+        _store.Bookings[bookingIndex] = updated;
+
+        int groupIndex = _store.Groups.FindIndex(g => g.Id == existing.GroupId);
+        if (groupIndex >= 0)
+        {
+            HikeGroup group = _store.Groups[groupIndex];
+            _store.Groups[groupIndex] = group with
+            {
+                HikeDate = updated.HikeDate,
+                MeetingPoint = updated.MeetingPoint,
+                OrganizerContact = updated.ParticipantContact,
+                MaxParticipants = Math.Max(group.CurrentParticipants, updated.MaxParticipants),
+                Comment = string.IsNullOrWhiteSpace(updated.Comment) ? group.Comment : updated.Comment
+            };
+        }
+
+        return updated;
+    }
+
     public async Task CancelBookingAsync(string bookingId, CancellationToken cancellationToken = default)
     {
-        await Task.Delay(350, cancellationToken);
+        await Task.Delay(300, cancellationToken);
         _store.ThrowIfSimulatedFailure();
 
         UserBooking? booking = _store.Bookings.FirstOrDefault(b => b.Id == bookingId);
@@ -287,6 +363,48 @@ public class FakeBookingService : IBookingService
                     CurrentParticipants = Math.Max(0, group.CurrentParticipants - 1)
                 };
             }
+        }
+    }
+
+    public async Task RestoreBookingAsync(UserBooking booking, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(booking);
+
+        await Task.Delay(250, cancellationToken);
+        _store.ThrowIfSimulatedFailure();
+
+        if (_store.Bookings.Any(b => b.Id == booking.Id))
+        {
+            return;
+        }
+
+        _store.Bookings.Add(booking);
+
+        int groupIndex = _store.Groups.FindIndex(g => g.Id == booking.GroupId);
+        if (groupIndex >= 0)
+        {
+            HikeGroup group = _store.Groups[groupIndex];
+            _store.Groups[groupIndex] = group with
+            {
+                CurrentParticipants = Math.Min(group.MaxParticipants, group.CurrentParticipants + 1)
+            };
+        }
+        else if (booking.IsOrganizer)
+        {
+            _store.Groups.Add(new HikeGroup(
+                Id: booking.GroupId,
+                RouteId: booking.RouteId,
+                RouteTitle: booking.RouteTitle,
+                HikeDate: booking.HikeDate,
+                MeetingPoint: booking.MeetingPoint,
+                OrganizerName: booking.ParticipantName,
+                OrganizerContact: booking.ParticipantContact,
+                CurrentParticipants: 1,
+                MaxParticipants: Math.Max(2, booking.MaxParticipants),
+                Comment: string.IsNullOrWhiteSpace(booking.Comment)
+                    ? "Открыт набор участников."
+                    : booking.Comment
+            ));
         }
     }
 }

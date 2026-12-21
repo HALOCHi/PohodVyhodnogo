@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<?xaml-comp compile="true" ?>
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
+
+    <!-- Точная палитра "Тропа" из Figma (Light и Dark) -->
+    <!-- Светлая тема -->
+    <Color x:Key="TropaPageBgLight">#F4F3EE</Color>
+    <Color x:Key="TropaCardBgLight">#FFFFFF</Color>
+    <Color x:Key="TropaInputBgLight">#FAF9F6</Color>
+    <Color x:Key="TropaBorderLight">#E3E2DC</Color>
+    <Color x:Key="TropaTextPrimaryLight">#1B2420</Color>
+    <Color x:Key="TropaTextSecondaryLight">#5A6660</Color>
+    <Color x:Key="TropaAccentLight">#2E6B4F</Color>
+    <Color x:Key="TropaAccentSoftLight">#E3EFE7</Color>
+    <Color x:Key="TropaSecondaryBtnLight">#E8E7E1</Color>
+
+    <!-- Тёмная тема -->
+    <Color x:Key="TropaPageBgDark">#0F1512</Color>
+    <Color x:Key="TropaCardBgDark">#18211C</Color>
+    <Color x:Key="TropaInputBgDark">#131B17</Color>
+    <Color x:Key="TropaBorderDark">#26342C</Color>
+    <Color x:Key="TropaTextPrimaryDark">#E9F0EA</Color>
+    <Color x:Key="TropaTextSecondaryDark">#9AAEA2</Color>
+    <Color x:Key="TropaAccentDark">#57B884</Color>
+    <Color x:Key="TropaAccentSoftDark">#1E3229</Color>
+    <Color x:Key="TropaSecondaryBtnDark">#222F28</Color>
+
+    <!-- Семантические статусы троп и ошибок -->
+    <Color x:Key="TropaOkBgLight">#E3EFE7</Color>
+    <Color x:Key="TropaOkTextLight">#2E6B4F</Color>
+    <Color x:Key="TropaOkBgDark">#1E3229</Color>
+    <Color x:Key="TropaOkTextDark">#57B884</Color>
+
+    <Color x:Key="TropaWarnBgLight">#FBF1DC</Color>
+    <Color x:Key="TropaWarnTextLight">#8D5B14</Color>
+    <Color x:Key="TropaWarnBgDark">#3E2E17</Color>
+    <Color x:Key="TropaWarnTextDark">#F2C16B</Color>
+
+    <Color x:Key="TropaAlertBgLight">#FCE7E4</Color>
+    <Color x:Key="TropaAlertTextLight">#A63224</Color>
+    <Color x:Key="TropaAlertBgDark">#3E1E1B</Color>
+    <Color x:Key="TropaAlertTextDark">#F28D80</Color>
+
+    <Color x:Key="TropaDangerLight">#C53B2B</Color>
+    <Color x:Key="TropaDangerDark">#E66A56</Color>
+
+    <Color x:Key="TropaInfoBgLight">#E6EFF6</Color>
+    <Color x:Key="TropaInfoTextLight">#265173</Color>
+    <Color x:Key="TropaInfoBgDark">#1E2E3B</Color>
+    <Color x:Key="TropaInfoTextDark">#8ABCE0</Color>
+</ResourceDictionary>

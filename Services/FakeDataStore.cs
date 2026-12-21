@@ -1,4 +1,4 @@
-﻿namespace PohodVyhodnogo.Services;
+namespace PohodVyhodnogo.Services;
 
 public class FakeDataStore
 {
@@ -10,7 +10,8 @@ public class FakeDataStore
         FullName: string.Empty,
         Contact: string.Empty,
         DefaultRegion: "Все регионы",
-        LocationPermissionGranted: false
+        LocationPermissionGranted: false,
+        ThemePreference: AppThemePreference.System
     );
 
     public bool SimulateNetworkError { get; set; }
@@ -31,7 +32,8 @@ public class FakeDataStore
             FullName: string.Empty,
             Contact: string.Empty,
             DefaultRegion: "Все регионы",
-            LocationPermissionGranted: false
+            LocationPermissionGranted: false,
+            ThemePreference: AppThemePreference.System
         );
         Seed();
     }
@@ -64,7 +66,7 @@ public class FakeDataStore
                 Difficulty: "Лёгкий",
                 DistanceKm: 11.4,
                 ElevationGainM: 210,
-                DurationText: "4-5 ч.",
+                DurationText: "4-5 ч",
                 TrailCondition: "Сухо",
                 TrailConditionTone: "Ok",
                 TrailNote: "Основная тропа утоптана, корни сухие, подъём на скалу свободен.",
@@ -82,7 +84,7 @@ public class FakeDataStore
                 Difficulty: "Лёгкий",
                 DistanceKm: 12.0,
                 ElevationGainM: 185,
-                DurationText: "4-5 ч.",
+                DurationText: "4-5 ч",
                 TrailCondition: "Сыро после дождя",
                 TrailConditionTone: "Warn",
                 TrailNote: "На низинных участках лесной дороги есть грязь, лучше идти в высоких ботинках.",
@@ -100,7 +102,7 @@ public class FakeDataStore
                 Difficulty: "Лёгкий",
                 DistanceKm: 6.8,
                 ElevationGainM: 140,
-                DurationText: "3-4 ч.",
+                DurationText: "3-4 ч",
                 TrailCondition: "Сухо",
                 TrailConditionTone: "Ok",
                 TrailNote: "Деревянные настилы и подвесной мост в хорошем состоянии, на входе работает визит-центр.",
@@ -118,7 +120,7 @@ public class FakeDataStore
                 Difficulty: "Средний",
                 DistanceKm: 8.5,
                 ElevationGainM: 120,
-                DurationText: "3.5-4 ч.",
+                DurationText: "3.5-4 ч",
                 TrailCondition: "Сыро внутри тоннеля",
                 TrailConditionTone: "Warn",
                 TrailNote: "Внутри тоннеля темно и стоит талая вода по бокам, обязательны фонарь и непромокаемая обувь.",
@@ -136,7 +138,7 @@ public class FakeDataStore
                 Difficulty: "Лёгкий",
                 DistanceKm: 5.2,
                 ElevationGainM: 90,
-                DurationText: "2-3 ч.",
+                DurationText: "2-3 ч",
                 TrailCondition: "Сухо",
                 TrailConditionTone: "Ok",
                 TrailNote: "Широкая ровная тропа, по пути есть беседки и костровые площадки.",
@@ -154,7 +156,7 @@ public class FakeDataStore
                 Difficulty: "Средний",
                 DistanceKm: 9.6,
                 ElevationGainM: 320,
-                DurationText: "5-6 ч.",
+                DurationText: "5-6 ч",
                 TrailCondition: "Ветрено на гребне",
                 TrailConditionTone: "Warn",
                 TrailNote: "Наверху сильный боковой ветер, камни местами скользкие в тени.",
@@ -172,7 +174,7 @@ public class FakeDataStore
                 Difficulty: "Сложный",
                 DistanceKm: 28.0,
                 ElevationGainM: 860,
-                DurationText: "9-10 ч.",
+                DurationText: "9-10 ч",
                 TrailCondition: "Снег на вершине",
                 TrailConditionTone: "Alert",
                 TrailNote: "Выше зоны леса курумник припорошен снегом и возможен туман. Нужна тёплая одежда и запас времени до темноты.",
@@ -257,6 +259,54 @@ public class FakeDataStore
                 CurrentParticipants: 4,
                 MaxParticipants: 6,
                 Comment: "Только для участников с опытом походов от 15 км. Темп бодрый."
+            )
+        });
+
+        // Архивные записи для вкладки "История" (соответствует прототипу Figma)
+        DateTime pastSaturday = DateTime.Today.AddDays(-7).AddHours(10);
+        DateTime pastSunday = DateTime.Today.AddDays(-6).AddHours(9);
+
+        _bookings.AddRange(new[]
+        {
+            new UserBooking(
+                Id: "bk-hist-1",
+                GroupId: "grp-past-1",
+                RouteId: "talkov-kamen",
+                RouteTitle: "Тальков Камень и Сысертский сосновый бор",
+                Region: "Свердловская область",
+                DistanceKm: 5.2,
+                HikeDate: pastSaturday,
+                MeetingPoint: "Парковка парка «Бажовские места»",
+                ParticipantName: "Участник",
+                ParticipantContact: "@ural_hiker",
+                ExperienceLevel: "Есть опыт",
+                HasBasicGear: true,
+                Comment: "Отличная прогулка вокруг карьера.",
+                MaxParticipants: 8,
+                IsOrganizer: false,
+                Status: "Завершён",
+                IsHistory: true,
+                Checklist: new[] { "Кроссовки", "Термос с чаем" }
+            ),
+            new UserBooking(
+                Id: "bk-hist-2",
+                GroupId: "grp-past-2",
+                RouteId: "petra-gronskogo",
+                RouteTitle: "Скалы Петра Гронского",
+                Region: "Свердловская область",
+                DistanceKm: 12.0,
+                HikeDate: pastSunday,
+                MeetingPoint: "Станция Исеть, выход в сторону посёлка",
+                ParticipantName: "Участник",
+                ParticipantContact: "@ural_hiker",
+                ExperienceLevel: "Есть опыт",
+                HasBasicGear: true,
+                Comment: "Перенесли из-за сильного дождя.",
+                MaxParticipants: 6,
+                IsOrganizer: false,
+                Status: "Отменена",
+                IsHistory: true,
+                Checklist: new[] { "Водонепроницаемые ботинки", "Дождевик" }
             )
         });
     }

@@ -1,4 +1,11 @@
-﻿namespace PohodVyhodnogo.Services;
+namespace PohodVyhodnogo.Services;
+
+public enum AppThemePreference
+{
+    System,
+    Light,
+    Dark
+}
 
 public record RouteSummary(
     string Id,
@@ -8,6 +15,7 @@ public record RouteSummary(
     string Difficulty,
     double DistanceKm,
     int ElevationGainM,
+    string DurationText,
     string TrailCondition,
     string TrailConditionTone,
     string ImageKey,
@@ -57,14 +65,18 @@ public record UserBooking(
     string RouteId,
     string RouteTitle,
     string Region,
+    double DistanceKm,
     DateTime HikeDate,
     string MeetingPoint,
     string ParticipantName,
     string ParticipantContact,
     string ExperienceLevel,
     bool HasBasicGear,
+    string Comment,
+    int MaxParticipants,
     bool IsOrganizer,
     string Status,
+    bool IsHistory,
     IReadOnlyList<string> Checklist
 );
 
@@ -72,7 +84,8 @@ public record UserProfile(
     string FullName,
     string Contact,
     string DefaultRegion,
-    bool LocationPermissionGranted
+    bool LocationPermissionGranted,
+    AppThemePreference ThemePreference = AppThemePreference.System
 );
 
 public record JoinGroupRequest(
@@ -80,7 +93,8 @@ public record JoinGroupRequest(
     string ParticipantName,
     string ParticipantContact,
     string ExperienceLevel,
-    bool HasBasicGear
+    bool HasBasicGear,
+    string Comment
 );
 
 public record CreateGroupRequest(
@@ -88,6 +102,15 @@ public record CreateGroupRequest(
     DateTime HikeDate,
     string MeetingPoint,
     string OrganizerName,
+    string OrganizerContact,
+    int MaxParticipants,
+    string Comment
+);
+
+public record UpdateGroupRequest(
+    string BookingId,
+    DateTime HikeDate,
+    string MeetingPoint,
     string OrganizerContact,
     int MaxParticipants,
     string Comment

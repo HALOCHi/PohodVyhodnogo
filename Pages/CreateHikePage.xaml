@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:PohodVyhodnogo.ViewModels"
+             x:Class="PohodVyhodnogo.Pages.CreateHikePage"
+             x:DataType="vm:CreateHikeViewModel"
+             Title="{Binding PageTitle}"
+             BackgroundColor="{AppThemeBinding Light={StaticResource TropaPageBgLight}, Dark={StaticResource TropaPageBgDark}}">
+
+    <Grid RowDefinitions="*,Auto">
+
+        <ScrollView Grid.Row="0">
+            <VerticalStackLayout Padding="16"
+                                 Spacing="14">
+
+                <Border StrokeShape="RoundRectangle 14"
+                        Stroke="{AppThemeBinding Light={StaticResource TropaBorderLight}, Dark={StaticResource TropaBorderDark}}"
+                        BackgroundColor="{AppThemeBinding Light={StaticResource TropaCardBgLight}, Dark={StaticResource TropaCardBgDark}}"
+                        Padding="16">
+                    <VerticalStackLayout Spacing="12">
+
+                        <Label Text="Маршрут *"
+                               FontSize="13"
+                               FontAttributes="Bold"
+                               TextColor="{AppThemeBinding Light={StaticResource TropaTextPrimaryLight}, Dark={StaticResource TropaTextPrimaryDark}}" />
+                        <Picker Title="Выберите маршрут"
+                                ItemsSource="{Binding RouteTitles}"
+                                SelectedItem="{Binding SelectedRouteTitle, Mode=TwoWay}"
+                                IsEnabled="{Binding CanSelectRoute}" />
+
+                        <!-- Дата и время -->
+                        <Grid ColumnDefinitions="*,*"
+                              ColumnSpacing="12">
+                            <VerticalStackLayout Grid.Column="0"
+                                                 Spacing="4">
+                                <Label Text="Дата *"
+                                       FontSize="13"
+                                       FontAttributes="Bold"
+                                       TextColor="{AppThemeBinding Light={StaticResource TropaTextPrimaryLight}, Dark={StaticResource TropaTextPrimaryDark}}" />
+                                <DatePicker Date="{Binding HikeDate, Mode=TwoWay}"
+                                            MinimumDate="{Binding MinimumDate}"
+                                            MaximumDate="{Binding MaximumDate}"
+                                            Format="dd.MM.yyyy" />
+                            </VerticalStackLayout>
+
+                            <VerticalStackLayout Grid.Column="1"
+                                                 Spacing="4">
+                                <Label Text="Время *"
+                                       FontSize="13"
+                                       FontAttributes="Bold"
+                                       TextColor="{AppThemeBinding Light={StaticResource TropaTextPrimaryLight}, Dark={StaticResource TropaTextPrimaryDark}}" />
+                                <TimePicker Time="{Binding HikeTime, Mode=TwoWay}"
+                                            Format="HH:mm" />
+                            </VerticalStackLayout>
+                        </Grid>
+
+                        <Label Text="Место встречи *"
+                               FontSize="13"
+                               FontAttributes="Bold"
+                               TextColor="{AppThemeBinding Light={StaticResource TropaTextPrimaryLight}, Dark={StaticResource TropaTextPrimaryDark}}" />
+                        <Entry Placeholder="Например: ж/д станция Исеть, у кассы"
+                               Text="{Binding MeetingPoint, Mode=TwoWay}"
+                               MaxLength="120"
+                               Keyboard="Text" />
+
+                        <!-- Максимум участников (- 8 + как в Figma) -->
+                        <Label Text="Максимум участников"
+                               FontSize="13"
+                               FontAttributes="Bold"
+                               TextColor="{AppThemeBinding Light={StaticResource TropaTextPrimaryLight}, Dark={StaticResource TropaTextPrimaryDark}}" />
+                        <HorizontalStackLayout Spacing="16"
+                                               VerticalOptions="Center">
+                            <Button Text="-"
+                                    Command="{Binding DecreaseParticipantsCommand}"
+                                    WidthRequest="42"
+                                    HeightRequest="42"
+                                    CornerRadius="21"
+                                    FontSize="18"
+                                    FontAttributes="Bold"
+                                    BackgroundColor="{AppThemeBinding Light={StaticResource TropaAccentSoftLight}, Dark={StaticResource TropaAccentSoftDark}}"
+                                    TextColor="{AppThemeBinding Light={StaticResource TropaAccentLight}, Dark={StaticResource TropaAccentDark}}" />
+                            <Label Text="{Binding MaxParticipants}"
+                                   FontSize="18"
+                                   FontAttributes="Bold"
+                                   VerticalOptions="Center"
+                                   MinimumWidthRequest="30"
+                                   HorizontalTextAlignment="Center"
+                                   TextColor="{AppThemeBinding Light={StaticResource TropaTextPrimaryLight}, Dark={StaticResource TropaTextPrimaryDark}}" />
+                            <Button Text="+"
+                                    Command="{Binding IncreaseParticipantsCommand}"
+                                    WidthRequest="42"
+                                    HeightRequest="42"
+                                    CornerRadius="21"
+                                    FontSize="18"
+                                    FontAttributes="Bold"
+                                    BackgroundColor="{AppThemeBinding Light={StaticResource TropaAccentSoftLight}, Dark={StaticResource TropaAccentSoftDark}}"
+                                    TextColor="{AppThemeBinding Light={StaticResource TropaAccentLight}, Dark={StaticResource TropaAccentDark}}" />
+                        </HorizontalStackLayout>
+
+                        <Label Text="Имя организатора *"
+                               FontSize="13"
+                               FontAttributes="Bold"
+                               TextColor="{AppThemeBinding Light={StaticResource TropaTextPrimaryLight}, Dark={StaticResource TropaTextPrimaryDark}}" />
+                        <Entry Placeholder="Ваше имя"
+                               Text="{Binding OrganizerName, Mode=TwoWay}"
+                               MaxLength="60"
+                               Keyboard="Text" />
+
+                        <Label Text="Ваш контакт *"
+                               FontSize="13"
+                               FontAttributes="Bold"
+                               TextColor="{AppThemeBinding Light={StaticResource TropaTextPrimaryLight}, Dark={StaticResource TropaTextPrimaryDark}}" />
+                        <Entry Placeholder="@telegram или телефон"
+                               Text="{Binding OrganizerContact, Mode=TwoWay}"
+                               MaxLength="40"
+                               Keyboard="Text" />
+
+                        <Grid ColumnDefinitions="*,Auto">
+                            <Label Grid.Column="0"
+                                   Text="Комментарий"
+                                   FontSize="13"
+                                   FontAttributes="Bold"
+                                   TextColor="{AppThemeBinding Light={StaticResource TropaTextPrimaryLight}, Dark={StaticResource TropaTextPrimaryDark}}" />
+                            <Label Grid.Column="1"
+                                   Text="{Binding CommentCounter}"
+                                   FontSize="12"
+                                   TextColor="{AppThemeBinding Light={StaticResource TropaTextSecondaryLight}, Dark={StaticResource TropaTextSecondaryDark}}" />
+                        </Grid>
+                        <Editor Placeholder="Темп, транспорт, что взять с собой (необязательно)"
+                                Text="{Binding Comment, Mode=TwoWay}"
+                                MaxLength="200"
+                                AutoSize="TextChanges"
+                                MinimumHeightRequest="80" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border IsVisible="{Binding HasValidationError}"
+                        StrokeShape="RoundRectangle 12"
+                        Stroke="{AppThemeBinding Light={StaticResource TropaDangerLight}, Dark={StaticResource TropaDangerDark}}"
+                        BackgroundColor="{AppThemeBinding Light={StaticResource TropaAlertBgLight}, Dark={StaticResource TropaAlertBgDark}}"
+                        Padding="12">
+                    <Label Text="{Binding ValidationError}"
+                           FontSize="13"
+                           TextColor="{AppThemeBinding Light={StaticResource TropaAlertTextLight}, Dark={StaticResource TropaAlertTextDark}}" />
+                </Border>
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <!-- Нижняя закреплённая кнопка сохранения -->
+        <Border Grid.Row="1"
+                StrokeThickness="0"
+                BackgroundColor="{AppThemeBinding Light={StaticResource TropaCardBgLight}, Dark={StaticResource TropaCardBgDark}}"
+                Padding="16,12">
+            <VerticalStackLayout Spacing="8">
+                <ActivityIndicator IsVisible="{Binding IsSubmitting}"
+                                   IsRunning="{Binding IsSubmitting}"
+                                   Color="{AppThemeBinding Light={StaticResource TropaAccentLight}, Dark={StaticResource TropaAccentDark}}" />
+                <Button Text="{Binding SubmitButtonText}"
+                        Command="{Binding SaveCommand}"
+                        CornerRadius="12"
+                        BackgroundColor="{AppThemeBinding Light={StaticResource TropaAccentLight}, Dark={StaticResource TropaAccentDark}}"
+                        TextColor="#FFFFFF" />
+            </VerticalStackLayout>
+        </Border>
+    </Grid>
+</ContentPage>
