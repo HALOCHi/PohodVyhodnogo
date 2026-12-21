@@ -1,17 +1,37 @@
-﻿using Microsoft.Extensions.DependencyInjection;
+﻿using PohodVyhodnogo.Services;
 
-namespace PohodVyhodnogo
+namespace PohodVyhodnogo;
+
+public partial class App : Application
 {
-    public partial class App : Application
+    public App()
     {
-        public App()
-        {
-            InitializeComponent();
-        }
+        InitializeComponent();
+        ConfigureServices();
+    }
 
-        protected override Window CreateWindow(IActivationState? activationState)
+    protected override Window CreateWindow(IActivationState? activationState)
+    {
+        return new Window(new AppShell());
+    }
+
+    private static void ConfigureServices()
+    {
+        bool isFake = true;
+
+        var fakeStore = new FakeDataStore();
+        Service.Register<IProfileService>(new FakeProfileService(fakeStore));
+
+        if (isFake)
         {
-            return new Window(new AppShell());
+            Service.Register<IRouteService>(new FakeRouteService(fakeStore));
+            Service.Register<IBookingService>(new FakeBookingService(fakeStore));
+        }
+        else
+        {
+            var httpClient = new HttpClient { BaseAddress = new Uri("https://api.pohod-vyhodnogo.example/") };
+            Service.Register<IRouteService>(new ApiRouteService(httpClient));
+            Service.Register<IBookingService>(new ApiBookingService(httpClient));
         }
     }
 }
